@@ -20,6 +20,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,19 +46,20 @@ fun Avatar(
     onNavigate: (Any) -> Unit = {},
     avatarUri: Uri? = null,
 ) {
-    val context = LocalContext.current
-    val username = remember { UserSession(context).getSavedUsername() ?: "Guest" }
+    // Lấy username từ singleton UserSession, theo Flow
+    val username by UserSession.usernameFlow.collectAsState(initial = "Guest")
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(8.dp),
     ) {
         Row(
-            modifier = Modifier.Companion.fillMaxWidth(),
-            verticalAlignment = Alignment.Companion.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.Companion
+                modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(10.dp)),
             ) {
@@ -78,32 +81,34 @@ fun Avatar(
                     Image(
                         painter = painterResource(id = R.drawable.song1),
                         contentDescription = "Avatar",
-                        modifier = Modifier.Companion
+                        modifier = Modifier
                             .size(150.dp)
                             .clip(CircleShape)
                             .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                             .clickable { onNavigate(MyInformationScreen) },
-                        contentScale = ContentScale.Companion.Crop,
+                        contentScale = ContentScale.Crop,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.Companion.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Column {
                 Text(
                     stringResource(R.string.welcome_back),
-                    color = Color.Companion.White,
+                    color = Color.White,
                     fontSize = 20.sp,
                 )
-                Text(
-                    username,
-                    color = Color.Companion.Gray,
-                    fontSize = 14.sp,
-                )
+                username?.let {
+                    Text(
+                        it,
+                        color = Color.Gray,
+                        fontSize = 14.sp,
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.Companion.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
 
             IconButton(onClick = { onNavigate(LanguageSetting) }) {
                 Image(
@@ -113,20 +118,20 @@ fun Avatar(
             }
         }
 
-        Spacer(modifier = Modifier.Companion.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            modifier = Modifier.Companion.fillMaxWidth(),
-            verticalAlignment = Alignment.Companion.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_crown),
                 contentDescription = "Crown",
-                modifier = Modifier.Companion.size(28.dp),
-                tint = Color.Companion.Unspecified,
+                modifier = Modifier.size(28.dp),
+                tint = Color.Unspecified,
             )
 
-            Spacer(modifier = Modifier.Companion.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Text(
                 stringResource(R.string.rankings),

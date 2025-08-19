@@ -1,6 +1,7 @@
 package com.hoaiphong.composeui.ui.login
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import com.hoaiphong.composeui.comon.UserSession
@@ -16,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
-    private val userSession = UserSession(application)
 
     private val _state = MutableStateFlow(LoginState())
     val state: StateFlow<LoginState> = _state.asStateFlow()
@@ -29,14 +29,17 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(username = username, password = password)
         }
     }
+
     private fun handleLogin() {
         val current = _state.value
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val userRepository = UserRepositoryImpl(application)
+                val userRepository = UserRepositoryImpl(getApplication())
                 val user = userRepository.login(current.username, current.password)
                 if (user != null) {
-                    UserSession(application).saveUser(user.userName)
+                    // Dùng singleton UserSession
+                    UserSession.clear()
+                    UserSession.saveUser(user.userName)
                     _effect.send(LoginEffect.NavigateToHome)
                 } else {
                     _effect.send(LoginEffect.ShowToast("Sai tài khoản hoặc mật khẩu"))
@@ -50,31 +53,13 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     // MVI Intent xử lý
     fun dispatch(intent: LoginIntent) {
         when (intent) {
-            is LoginIntent.UsernameChanged -> {
-                _state.update { it.copy(username = intent.username) }
-            }
-
-            is LoginIntent.PasswordChanged -> {
-                _state.update { it.copy(password = intent.password) }
-            }
-
-            is LoginIntent.RememberMeChanged -> {
-                _state.update { it.copy(rememberMe = intent.checked) }
-            }
-
-            is LoginIntent.TogglePasswordVisibility -> {
-                _state.update { it.copy(passwordVisible = !_state.value.passwordVisible) }
-            }
-
-            is LoginIntent.SubmitLogin -> {
-                handleLogin()
-            }
-
-            is LoginIntent.NavigateToSignUp -> {
-                _effect.trySend(LoginEffect.NavigateToSignUp)
-            }
+            is LoginIntent.UsernameChanged -> _state.update { it.copy(username = intent.username) }
+            is LoginIntent.PasswordChanged -> _state.update { it.copy(password = intent.password) }
+            is LoginIntent.RememberMeChanged -> _state.update { it.copy(rememberMe = intent.checked) }
+            is LoginIntent.TogglePasswordVisibility -> _state.update { it.copy(passwordVisible = !_state.value.passwordVisible) }
+            is LoginIntent.SubmitLogin -> handleLogin()
+            is LoginIntent.NavigateToSignUp -> _effect.trySend(LoginEffect.NavigateToSignUp)
         }
     }
 }
-
 

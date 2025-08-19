@@ -39,12 +39,18 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun observePlaylists() {
-        val userSession = UserSession(application)
-        val username = userSession.getSavedUsername() ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            playlistManager.getPlaylistsWithSongs(username).collectLatest { playlists ->
-                _uiState.update { it.copy(playlists = playlists) }
-            }
+        // Dùng singleton UserSession thay vì tạo mới
+        viewModelScope.launch {
+            UserSession.usernameFlow
+                .filterNotNull()
+                .distinctUntilChanged()
+                .flatMapLatest { username ->
+                    playlistManager.getPlaylistsWithSongs(username)
+                }
+                .collectLatest { playlists ->
+                    _uiState.update { it.copy(playlists = playlists) }
+                    Log.d("LibraryVM", "observePlaylists: $playlists")
+                }
         }
     }
 

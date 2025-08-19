@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,17 +31,21 @@ class PlayListViewModel(application: Application) : AndroidViewModel(application
     private val _state = MutableStateFlow(PlayListState())
     val state: StateFlow<PlayListState> = _state.asStateFlow()
 
-    init {
-        observePlaylists()
-    }
-
     fun observePlaylists() {
-        val userSession = UserSession(application)
-        val username = userSession.getSavedUsername() ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            playlistManager.getPlaylistsWithSongs(username).collectLatest { playlists ->
-                _state.update { it.copy(playlists = playlists) }
-            }
+        val username = UserSession.getSavedUsername()
+        if (username.isNullOrBlank()) return
+
+        viewModelScope.launch {
+            UserSession.usernameFlow
+                .filterNotNull()
+                .distinctUntilChanged()
+                .flatMapLatest { username ->
+                    playlistManager.getPlaylistsWithSongs(username)
+                }
+                .collectLatest { playlists ->
+                    _state.update { it.copy(playlists = playlists) }
+                    Log.d("PlaylistVM", "observePlaylists: $playlists")
+                }
         }
     }
 
@@ -63,10 +70,12 @@ class PlayListViewModel(application: Application) : AndroidViewModel(application
             }
 
             is PlaylistIntent.RenamePlaylist -> {
+                val username = UserSession.getSavedUsername() ?: return
                 viewModelScope.launch(Dispatchers.IO) {
                     playlistManager.renamePlaylist(
                         playlistId = intent.playlistId,
-                        newName = intent.newName
+                        newName = intent.newName.trim(),
+                        ownerUsername = username
                     )
                     _state.update { it.copy(selectedPlaylistIndexForRename = null) }
                 }

@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,8 +62,6 @@ fun PlaylistScreen(
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     var newPlaylistName by rememberSaveable { mutableStateOf("") }
-    val userSession = remember { UserSession(context) }
-
     Box(
         modifier = modifier
             .background(Color(0xFF121212))
@@ -194,7 +193,7 @@ fun PlaylistScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            val username = userSession.getSavedUsername()
+                            val username = UserSession.getSavedUsername()
                             if (username.isNullOrBlank()) return@Button
 
                             viewModel.dispatch(

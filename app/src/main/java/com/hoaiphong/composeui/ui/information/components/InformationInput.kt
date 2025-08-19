@@ -43,7 +43,7 @@ fun InformationInput(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = {
+            placeholder = {
                 Text(
                     placeholder,
                     fontSize = 13.sp,

@@ -101,7 +101,7 @@ fun TopLevelNavGraph(
                 InformationScreen(
                     onNavigateToLogin = {
                         topLevelBackStack.clear()
-                        topLevelBackStack.addTopLevel(Home)
+                        topLevelBackStack.add(Login())
                         onLogout()
                     }
                 )
@@ -169,15 +169,6 @@ fun TopLevelNavGraph(
                 TopTracksDetail(
                     onBackClick = {
                         topLevelBackStack.clear(Home)
-                    }
-                )
-            }
-            entry<PlaylistSortScreen> { sortScreen ->
-                PlaylistSortScreen(
-                    entry = PlaylistSongs(playlistId = sortScreen.playlistId),
-                    onClose = { topLevelBackStack.removeLast() },
-                    onConfirm = {
-                        topLevelBackStack.removeLast()
                     }
                 )
             }

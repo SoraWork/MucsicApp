@@ -214,7 +214,7 @@ fun InformationScreenContent(
                         value = state.phone,
                         onValueChange = { onIntent(MyInfoIntent.PhoneChanged(it)) },
                         label = "Phone number",
-                        placeholder = "Your phone number...",
+                        placeholder = "Your number...",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         enabled = state.isEditing
                     )

@@ -27,11 +27,10 @@ fun SplashScreen(
     onNavigateToHome: () -> Unit,
 ) {
     val context = LocalContext.current
-    val userSession = remember { UserSession(context) }
 
     LaunchedEffect(Unit) {
         delay(1500) // splash delay
-        val username = userSession.getSavedUsername()
+        val username = UserSession.getSavedUsername()
         if (!username.isNullOrBlank()) {
             onNavigateToHome()
         } else {
